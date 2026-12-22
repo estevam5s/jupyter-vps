@@ -1,0 +1,40 @@
+# 22/12/2026: Jupyter (contêineres jupyter e jupyter-ponte, /opt/jupyter). DNS no Registro.br: A jupyter.estevamsouza.com.br -> 77.216.203.35
+http:
+  middlewares:
+    jupyter-ratelimit:
+      rateLimit: { average: 40, period: 1s, burst: 120 }
+    jupyter-login-ratelimit:
+      rateLimit: { average: 10, period: 1m, burst: 10 }
+    jupyter-cabecalhos:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        referrerPolicy: same-origin
+        customResponseHeaders: { X-Robots-Tag: "noindex, nofollow" }
+  routers:
+    https-jupyter:
+      rule: "Host(`jupyter.77-216-203-35.sslip.io`)"
+      service: jupyter
+      entryPoints: [https]
+      priority: 100
+      middlewares: [jupyter-ratelimit, jupyter-cabecalhos]
+      tls: { certResolver: letsencrypt }
+    https-jupyter-login:
+      rule: "Host(`jupyter.77-216-203-35.sslip.io`) && Path(`/login`) && Method(`POST`)"
+      service: jupyter
+      entryPoints: [https]
+      priority: 200
+      middlewares: [jupyter-login-ratelimit, jupyter-cabecalhos]
+      tls: { certResolver: letsencrypt }
+    http-jupyter:
+      rule: "Host(`jupyter.77-216-203-35.sslip.io`)"
+      service: jupyter
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    jupyter:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://jupyter-ponte:8888/"
