@@ -7,7 +7,7 @@ Na VPS fica só o hash argon2. Uso: python3 senha.py
 import os, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(AQUI, '../../Document-macos/sistemas/portal-sistemas/scripts'))
+sys.path.insert(0, os.path.join(AQUI, '../portal-sistemas/scripts'))
 from acesso import SSH, URL_JUPYTER, guardar, pedir_nova  # noqa: E402
 
 GERA = ('import sys;from jupyter_server.auth import passwd;print(passwd(sys.stdin.read()))')
